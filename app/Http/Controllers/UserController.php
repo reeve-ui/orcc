@@ -32,6 +32,7 @@ class UserController extends Controller
         return view('users.index', [
             'users' => $users,
             'roleCounts' => $roleCounts,
+            'superAdminId' => User::superAdminId(),
         ]);
     }
 

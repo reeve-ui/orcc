@@ -66,6 +66,28 @@ class User extends Authenticatable
         return $this->role->isStaff();
     }
 
+    public function canViewBirthDate(): bool
+    {
+        return $this->role->canViewBirthDate();
+    }
+
+    /**
+     * Admin pertama (ID admin terkecil) adalah super user.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->isAdmin() && (int) $this->getKey() === static::superAdminId();
+    }
+
+    public static function superAdminId(): ?int
+    {
+        $id = static::query()
+            ->where('role', Role::Admin->value)
+            ->min('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
     public function getInitialsAttribute(): string
     {
         $words = preg_split('/\s+/', trim($this->name)) ?: [];

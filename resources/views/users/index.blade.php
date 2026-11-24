@@ -52,7 +52,12 @@
                                 <div class="flex items-center gap-3">
                                     <x-avatar :name="$user->name" size="h-9 w-9" text="text-[10px]" />
                                     <div class="min-w-0">
-                                        <p class="truncate font-semibold text-slate-900 dark:text-white">{{ $user->name }}</p>
+                                        <div class="flex items-center gap-1.5">
+                                            <p class="truncate font-semibold text-slate-900 dark:text-white">{{ $user->name }}</p>
+                                            @if ((int) $user->id === $superAdminId)
+                                                <span class="badge bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30" title="Admin utama (super user) tidak dapat diubah atau dihapus oleh admin lain.">Admin Utama</span>
+                                            @endif
+                                        </div>
                                         <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $user->email }}</p>
                                     </div>
                                 </div>

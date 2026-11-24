@@ -24,7 +24,7 @@ enum Role: int
         return match ($this) {
             self::Admin => 'Akses penuh, termasuk pengelolaan akun pengguna.',
             self::Leader => 'Pendeta, ketua majelis, ketua yayasan, atau kepala sekretariat. Melihat & mengelola seluruh data, termasuk menghapus data.',
-            self::Pengerja => 'Melihat & mengelola data, tanpa hak menghapus.',
+            self::Pengerja => 'Melihat data, tanpa hak menambah, mengubah, atau menghapus.',
             self::Jemaat => 'Hanya dapat melihat data keluarganya sendiri.',
         };
     }
@@ -46,12 +46,17 @@ enum Role: int
 
     public function canManageData(): bool
     {
-        return $this->isStaff();
+        return $this->value <= self::Leader->value;
     }
 
     public function canDeleteData(): bool
     {
         return $this->value <= self::Leader->value;
+    }
+
+    public function canViewBirthDate(): bool
+    {
+        return $this !== self::Pengerja;
     }
 
     public function canManageUsers(): bool

@@ -37,7 +37,7 @@ class FamilyCardTest extends TestCase
             'address' => 'Jl. Contoh No. 1',
         ]);
 
-        Member::query()->create([
+        $member = Member::query()->create([
             'family_id' => $family->id,
             'ktj_id' => 'SEKRT0026009900',
             'family_status' => 'Kepala Keluarga',
@@ -80,5 +80,19 @@ class FamilyCardTest extends TestCase
         $this->assertStringContainsString('Pdt. Uji, S.Th.', $html);
         $this->assertStringContainsString('Gembala Sidang', $html);
         $this->assertStringContainsString('#1e3a8a', $html);
+        $this->assertStringContainsString('Tgl. Lahir', $html);
+        $this->assertStringContainsString($member->birth_date->translatedFormat('d F Y'), $html);
+
+        $htmlWithoutBirthDate = view('pdf.family-card', [
+            'family' => $family,
+            'members' => $family->members,
+            'qrMatrix' => [],
+            'church' => config('church'),
+            'logoDataUri' => null,
+            'showBirthDate' => false,
+        ])->render();
+
+        $this->assertStringNotContainsString('Tgl. Lahir', $htmlWithoutBirthDate);
+        $this->assertStringNotContainsString($member->birth_date->translatedFormat('d F Y'), $htmlWithoutBirthDate);
     }
 }

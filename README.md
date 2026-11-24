@@ -288,8 +288,9 @@ Detail pemetaan kolom dan anomali ada di [docs/DATA-MAPPING.md](docs/DATA-MAPPIN
 | --- | :---: | :---: | :---: | :---: |
 | Lihat dashboard staf | ✓ | ✓ | ✓ | — |
 | Lihat semua KKJ & jemaat | ✓ | ✓ | ✓ | — |
-| Tambah/ubah KKJ & jemaat | ✓ | ✓ | ✓ | — |
+| Tambah/ubah KKJ & jemaat | ✓ | ✓ | — | — |
 | Hapus KKJ & jemaat | ✓ | ✓ | — | — |
+| Lihat tanggal lahir | ✓ | ✓ | — | keluarga sendiri |
 | Unduh kartu KKJ | ✓ | ✓ | ✓ | keluarga sendiri |
 | Kelola akun pengguna | ✓ | — | — | — |
 | Kelola pengaturan gereja | ✓ | — | — | — |
@@ -297,6 +298,8 @@ Detail pemetaan kolom dan anomali ada di [docs/DATA-MAPPING.md](docs/DATA-MAPPIN
 | Lihat keluarga & profil sendiri | ✓ | ✓ | ✓ | ✓ |
 
 Peran `leader` mencakup jabatan seperti pendeta, ketua majelis, ketua yayasan, dan kepala sekretariat, dan berlaku untuk seluruh gereja (bukan per komsel).
+
+Admin pertama (akun admin dengan ID terkecil) adalah admin utama (super user). Akun ini tidak dapat diubah atau dihapus oleh admin lain. Role `pengerja` hanya dapat melihat data; tanggal lahir tidak ditampilkan di profil, widget ulang tahun dashboard, maupun kartu KKJ PDF untuk role tersebut.
 
 Matriks lengkap dan catatan keamanan: [docs/ROLES.md](docs/ROLES.md).
 
@@ -475,7 +478,7 @@ Pemeriksaan tambahan:
 npm run build
 ```
 
-Cakupan tes mencakup hierarki peran, klasifikasi usia, akses jemaat, akses pengerja, hapus oleh leader, pengelolaan pengguna oleh admin, privasi profil antaranggota keluarga, token verifikasi, halaman verifikasi publik, pengaturan gereja, kunci kode gereja, penomoran KKJ otomatis/reset tahunan, validasi alamat berjenjang, impor Excel (service, dry-run, fresh, idempotensi, unggah admin, dan template), serta pembaruan aplikasi (akses admin, cek, mulai, dan status).
+Cakupan tes mencakup hierarki peran, klasifikasi usia, akses jemaat, akses pengerja (hanya lihat dan tanpa tanggal lahir), perlindungan admin utama, hapus oleh leader, pengelolaan pengguna oleh admin, privasi profil antaranggota keluarga, token verifikasi, halaman verifikasi publik, pengaturan gereja, kunci kode gereja, penomoran KKJ otomatis/reset tahunan, validasi alamat berjenjang, impor Excel (service, dry-run, fresh, idempotensi, unggah admin, dan template), serta pembaruan aplikasi (akses admin, cek, mulai, dan status).
 
 ## Catatan produksi
 

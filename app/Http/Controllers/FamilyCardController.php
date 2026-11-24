@@ -46,6 +46,7 @@ class FamilyCardController extends Controller
             'qrMatrix' => $qrCode->matrix($family->verification_url ?? $family->kkj_id),
             'church' => config('church'),
             'logoDataUri' => $settings->logoDataUri(),
+            'showBirthDate' => auth()->user()->canViewBirthDate(),
         ])->setPaper(config('church.card.paper', 'a4'), 'landscape');
 
         $filename = 'KKJ-'.$family->kkj_id.'.pdf';

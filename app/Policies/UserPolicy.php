@@ -18,11 +18,23 @@ class UserPolicy
 
     public function update(User $user, User $model): bool
     {
-        return $user->isAdmin();
+        if (! $user->isAdmin()) {
+            return false;
+        }
+
+        if ($user->is($model)) {
+            return true;
+        }
+
+        return ! $model->isSuperAdmin();
     }
 
     public function delete(User $user, User $model): bool
     {
-        return $user->isAdmin() && ! $user->is($model);
+        if (! $user->isAdmin() || $user->is($model)) {
+            return false;
+        }
+
+        return ! $model->isSuperAdmin();
     }
 }

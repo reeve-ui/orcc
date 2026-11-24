@@ -16,6 +16,16 @@
         <p class="page-subtitle">Role menentukan batas akses data dan fitur dalam aplikasi.</p>
     </div>
 
+    @if ($user->exists && $user->isSuperAdmin())
+        <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+                <p class="font-bold">Admin utama (super user)</p>
+                <p class="mt-0.5 leading-relaxed">Akun ini tidak dapat diubah atau dihapus oleh admin lain. Role admin utama juga tidak dapat diturunkan.</p>
+            </div>
+        </div>
+    @endif
+
     <form method="POST"
           action="{{ $user->exists ? route('users.update', $user) : route('users.store') }}"
           class="space-y-5">
@@ -51,7 +61,7 @@
                         @endforeach
                     </select>
                     @error('role') <p class="error-text">{{ $message }}</p> @enderror
-                    <p class="hint">Admin: akses penuh · Leader: kelola & hapus · Pengerja: kelola · Jemaat: keluarga sendiri.</p>
+                    <p class="hint">Admin: akses penuh · Leader: kelola & hapus · Pengerja: lihat data · Jemaat: keluarga sendiri.</p>
                 </div>
 
                 <div>

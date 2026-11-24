@@ -6,7 +6,7 @@ Aplikasi memakai empat peran dengan hierarki angka: semakin kecil nilainya, sema
 | ---: | --- | --- |
 | 1 | `admin` | Akses penuh, termasuk pengelolaan akun |
 | 2 | `leader` | Pendeta, ketua majelis, ketua yayasan, atau kepala sekretariat. Lihat & kelola seluruh data, termasuk hapus |
-| 3 | `pengerja` | Lihat & kelola seluruh data, tanpa hapus |
+| 3 | `pengerja` | Lihat seluruh data, tanpa tambah, ubah, atau hapus |
 | 4 | `jemaat` | Hanya keluarga dan profil sendiri |
 
 Sumber aturan: `app/Enums/Role.php`, `app/Policies/*.php`.
@@ -20,14 +20,15 @@ Sumber aturan: `app/Enums/Role.php`, `app/Policies/*.php`.
 | Dashboard jemaat (keluarga sendiri) | ✓ | ✓ | ✓ | ✓ |
 | Daftar & detail seluruh KKJ | ✓ | ✓ | ✓ | — |
 | Detail KKJ sendiri | ✓ | ✓ | ✓ | ✓ |
-| Tambah KKJ | ✓ | ✓ | ✓ | — |
-| Ubah KKJ | ✓ | ✓ | ✓ | — |
+| Tambah KKJ | ✓ | ✓ | — | — |
+| Ubah KKJ | ✓ | ✓ | — | — |
 | Hapus KKJ | ✓ | ✓ | — | — |
 | Daftar & detail seluruh jemaat | ✓ | ✓ | ✓ | — |
 | Lihat profil sendiri | ✓ | ✓ | ✓ | ✓ |
-| Tambah jemaat | ✓ | ✓ | ✓ | — |
-| Ubah jemaat | ✓ | ✓ | ✓ | — |
+| Tambah jemaat | ✓ | ✓ | — | — |
+| Ubah jemaat | ✓ | ✓ | — | — |
 | Hapus jemaat | ✓ | ✓ | — | — |
+| Lihat tanggal lahir | ✓ | ✓ | — | ✓ (sendiri) |
 | Unduh/pratinjau kartu KKJ sendiri | ✓ | ✓ | ✓ | ✓ |
 | Unduh/pratinjau kartu KKJ keluarga lain | ✓ | ✓ | ✓ | — |
 | Kelola akun pengguna | ✓ | — | — | — |
@@ -42,8 +43,8 @@ Sumber aturan: `app/Enums/Role.php`, `app/Policies/*.php`.
 | --- | --- |
 | `viewAny` | Hanya staf (admin, leader, pengerja) |
 | `view` | Staf, atau jemaat yang `member.family_id` sama dengan KKJ |
-| `create` | Staf |
-| `update` | Staf |
+| `create` | Admin dan leader |
+| `update` | Admin dan leader |
 | `delete` | Admin dan leader |
 
 ### `MemberPolicy`
@@ -52,8 +53,8 @@ Sumber aturan: `app/Enums/Role.php`, `app/Policies/*.php`.
 | --- | --- |
 | `viewAny` | Hanya staf |
 | `view` | Staf, atau jemaat yang memiliki record anggota tersebut |
-| `create` | Staf |
-| `update` | Staf |
+| `create` | Admin dan leader |
+| `update` | Admin dan leader |
 | `delete` | Admin dan leader |
 
 Konsekuensi: pada halaman keluarga sendiri, jemaat hanya melihat tautan profil untuk dirinya sendiri. Anggota lain tetap tampil sebagai nama di tabel, tanpa tautan yang akan menghasilkan 403.
@@ -62,8 +63,17 @@ Konsekuensi: pada halaman keluarga sendiri, jemaat hanya melihat tautan profil u
 
 | Method | Aturan |
 | --- | --- |
-| `viewAny`, `create`, `update` | Hanya admin |
-| `delete` | Admin, dan bukan akun sendiri |
+| `viewAny`, `create` | Hanya admin |
+| `update` | Admin, tetapi admin lain tidak dapat mengubah admin utama |
+| `delete` | Admin, bukan akun sendiri, dan bukan admin utama |
+
+## Admin utama (super user)
+
+- Admin pertama, yaitu akun admin dengan ID terkecil, adalah admin utama (super user).
+- Admin lain tidak dapat mengubah atau menghapus akun admin utama.
+- Admin utama tetap dapat mengubah atau menghapus admin lain, tetapi tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.
+- Jika akun admin utama dihapus langsung dari database, admin dengan ID terkecil berikutnya otomatis menjadi admin utama.
+- Badge **Admin Utama** ditampilkan pada daftar pengguna.
 
 ## Pengelolaan akun
 
@@ -118,11 +128,12 @@ Data berisi NIK, tanggal lahir, alamat, nomor telepon, dan email. Rekomendasi:
 4. Tetapkan masa retensi dan prosedur penghapusan data.
 5. Minta persetujuan jemaat untuk penyimpanan data pribadi sesuai UU PDP.
 6. Tinjau apakah anggota keluarga boleh saling melihat profil lengkap. Saat ini mereka hanya melihat nama pada halaman keluarga, bukan detail profil.
+7. Role `pengerja` tidak melihat tanggal lahir di profil, widget ulang tahun dashboard, maupun kartu KKJ PDF. Usia dan kategori usia masih ditampilkan; jika keduanya juga harus disembunyikan, perlu pembatasan tambahan.
 
 ## Peran yang masih perlu dikonfirmasi
 
 - **Leader**: saat ini melihat seluruh data gereja. Jika leader seharusnya hanya melihat komsel/wilayahnya, perlu relasi tambahan antara user dan komsel.
-- **Pengerja**: saat ini dapat menambah dan mengubah semua data. Jika pengerja seharusnya hanya input tanpa melihat NIK/kontak, perlu pembatasan kolom.
+- **Pengerja**: saat ini hanya dapat melihat data dan tidak melihat tanggal lahir. Jika pengerja juga tidak boleh melihat NIK, kontak, atau usia, perlu pembatasan kolom tambahan.
 - **Jemaat**: saat ini hanya dapat membuka profilnya sendiri, tetapi dapat melihat nama anggota keluarganya pada halaman KKJ.
 
 Pertanyaan terkait ada di [QUESTIONS.md](QUESTIONS.md).

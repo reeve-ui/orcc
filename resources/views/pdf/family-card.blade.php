@@ -1,3 +1,4 @@
+@php($showBirthDate = $showBirthDate ?? true)
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -311,7 +312,9 @@
                 <th style="width: 17%;">Nomor KTJ</th>
                 <th style="width: 25%;">Nama Lengkap</th>
                 <th style="width: 8%;">Gender</th>
-                <th style="width: 12%;">Tgl. Lahir</th>
+                @if ($showBirthDate)
+                    <th style="width: 12%;">Tgl. Lahir</th>
+                @endif
                 <th style="width: 14%;">Nomor HP/WA</th>
                 <th style="width: 12%;">Komsel</th>
             </tr>
@@ -328,13 +331,15 @@
                         @endif
                     </td>
                     <td class="center">{{ $member->gender?->label() ?? '—' }}</td>
-                    <td class="nowrap">{{ $member->birth_date?->translatedFormat('d F Y') ?? '—' }}</td>
+                    @if ($showBirthDate)
+                        <td class="nowrap">{{ $member->birth_date?->translatedFormat('d F Y') ?? '—' }}</td>
+                    @endif
                     <td>{{ $member->whatsapp ?: ($member->phone ?: '—') }}</td>
                     <td>{{ $member->cell_group ?: '—' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="center muted">Belum ada anggota keluarga yang terdata.</td>
+                    <td colspan="{{ $showBirthDate ? 7 : 6 }}" class="center muted">Belum ada anggota keluarga yang terdata.</td>
                 </tr>
             @endforelse
         </tbody>

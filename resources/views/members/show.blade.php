@@ -119,7 +119,13 @@
                 </div>
                 <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs text-slate-500 dark:text-slate-400">Tanggal lahir</dt>
-                    <dd class="text-right text-xs font-semibold text-slate-900 dark:text-white">{{ $member->birth_date?->translatedFormat('d F Y') ?? '—' }}</dd>
+                    <dd class="text-right text-xs font-semibold text-slate-900 dark:text-white">
+                        @if (auth()->user()->canViewBirthDate())
+                            {{ $member->birth_date?->translatedFormat('d F Y') ?? '—' }}
+                        @else
+                            <span class="text-slate-400 dark:text-slate-500">Disembunyikan</span>
+                        @endif
+                    </dd>
                 </div>
                 <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs text-slate-500 dark:text-slate-400">Tanggal baptis</dt>

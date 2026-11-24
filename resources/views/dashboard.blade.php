@@ -179,11 +179,15 @@
                         <x-avatar :name="$item['member']->full_name" size="h-9 w-9" text="text-[10px]" />
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200">{{ $item['member']->full_name }}</p>
-                            <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ $item['member']->family?->kkj_id }} · {{ $item['turning'] }} tahun</p>
+                            @if (auth()->user()->canViewBirthDate())
+                                <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ $item['member']->family?->kkj_id }} · {{ $item['turning'] }} tahun</p>
+                            @endif
                         </div>
-                        <span class="shrink-0 text-right text-[10px] font-semibold {{ $item['next']->isToday() ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400' }}">
-                            {{ $item['next']->isToday() ? 'Hari ini' : $item['next']->translatedFormat('d M') }}
-                        </span>
+                        @if (auth()->user()->canViewBirthDate())
+                            <span class="shrink-0 text-right text-[10px] font-semibold {{ $item['next']->isToday() ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400' }}">
+                                {{ $item['next']->isToday() ? 'Hari ini' : $item['next']->translatedFormat('d M') }}
+                            </span>
+                        @endif
                     </a>
                 @empty
                     <p class="text-xs text-slate-500 dark:text-slate-400">Tidak ada ulang tahun dalam 30 hari ke depan.</p>
