@@ -14,6 +14,9 @@ Format versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
   `First element must contain a non-empty program name` ketika `PHP_BINARY`
   kosong. Binary PHP CLI kini diresolusi dari konfigurasi dengan fallback ke
   `php` dari PATH.
+- Pemeriksaan pembaruan kini mendeteksi folder `.git` yang tidak dapat ditulis
+  dan menampilkan petunjuk perbaikan sebelum `git pull` gagal dengan
+  `Permission denied`.
 
 ### Diubah
 

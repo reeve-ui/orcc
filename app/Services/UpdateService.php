@@ -417,6 +417,13 @@ class UpdateService
 
         $result['git'] = true;
 
+        if (! $this->gitWritable()) {
+            $result['state'] = 'error';
+            $result['error'] = 'Folder .git tidak dapat ditulis oleh pengguna yang menjalankan aplikasi. Berikan akses tulis, misalnya: chown -R www:www .git (aaPanel) atau chown -R www-data:www-data .git, lalu chmod -R ug+rwX .git.';
+
+            return $result;
+        }
+
         $head = $this->runCommand($this->gitCommand(['rev-parse', 'HEAD']), 15);
 
         if (! $head['successful']) {
@@ -521,6 +528,7 @@ class UpdateService
         return [
             'enabled' => $this->enabled(),
             'git' => false,
+            'git_writable' => $this->gitWritable(),
             'dirty' => false,
             'dirty_files' => [],
             'state' => 'unknown',
@@ -725,6 +733,10 @@ class UpdateService
             $message = 'Kode keluar '.($result['exit_code'] ?? 'tidak diketahui');
         }
 
+        if (Str::contains($message, ['Permission denied', 'cannot open', 'Read-only file system'])) {
+            $message .= ' Periksa izin tulis folder .git untuk pengguna yang menjalankan aplikasi.';
+        }
+
         return Str::limit($message, 1200);
     }
 
@@ -769,6 +781,25 @@ class UpdateService
     private function isGitRepository(): bool
     {
         return File::exists(base_path('.git'));
+    }
+
+    /**
+     * `git pull` menulis FETCH_HEAD, index, dan objek di dalam .git. Proses web
+     * sering berjalan sebagai www-data/nginx sementara repo dimiliki pengguna
+     * SSH, sehingga pull gagal dengan "Permission denied" meski git checkout
+     * dan status berhasil dibaca.
+     */
+    private function gitWritable(): bool
+    {
+        $gitDirectory = base_path('.git');
+
+        if (! is_dir($gitDirectory) || ! is_writable($gitDirectory)) {
+            return false;
+        }
+
+        $fetchHead = $gitDirectory.'/FETCH_HEAD';
+
+        return ! (is_file($fetchHead) && ! is_writable($fetchHead));
     }
 
     private function branch(): string

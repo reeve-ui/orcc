@@ -170,6 +170,28 @@ File yang tidak dilacak Git tidak menghalangi pembaruan. Jangan menghapus file p
 - Set path absolut melalui `APP_UPDATE_*_BINARY`.
 - Pastikan binary dapat dijalankan oleh user web server.
 
+### "Gagal mengambil pembaruan: Permission denied"
+
+`git pull` menulis file di dalam `.git` (misalnya `FETCH_HEAD`). Bila repositori di-clone oleh pengguna SSH sementara PHP berjalan sebagai `www-data` atau `nginx`, pull bisa gagal walaupun `git status` dan `git ls-remote` berhasil. Berikan akses tulis kepada pengguna web server:
+
+```bash
+cd /path/ke/aplikasi
+sudo chown -R www-data:www-data .git
+sudo chmod -R ug+rwX .git
+```
+
+Di aaPanel, pengguna PHP-FPM biasanya `www` (grup `www`), jadi perintahnya:
+
+```bash
+cd /www/wwwroot/nama-domain
+sudo chown -R www:www .git
+sudo chmod -R ug+rwX .git
+```
+
+Ganti `www-data` dengan pengguna PHP-FPM/Nginx yang sebenarnya (`www` di aaPanel, `nginx`, atau `apache`). Cek dengan `ps -eo user,group,comm | grep php-fpm` atau `grep -E '^(user|group)' /www/server/php/*/etc/php-fpm.d/www.conf`. Cukup berikan akses tulis pada `.git`, `storage`, dan `bootstrap/cache`; jangan mengubah kepemilikan seluruh folder aplikasi bila file lain perlu tetap dimiliki pengguna SSH.
+
+Aplikasi kini memeriksa izin `.git` lebih awal dan menampilkan petunjuk ini sebelum `git pull` dijalankan.
+
 ### "Fungsi exec dinonaktifkan"
 
 Jalankan `php artisan orcc4church:update` lewat SSH, atau aktifkan `exec` di `php.ini`.

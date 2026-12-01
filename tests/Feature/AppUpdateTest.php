@@ -171,6 +171,30 @@ class AppUpdateTest extends TestCase
         $this->assertNotSame('', $method->invoke($service));
     }
 
+    public function test_folder_git_dapat_ditulis_oleh_proses_berjalan(): void
+    {
+        $service = new UpdateService();
+        $method = new \ReflectionMethod($service, 'gitWritable');
+        $method->setAccessible(true);
+
+        $this->assertTrue($method->invoke($service));
+    }
+
+    public function test_pesan_gagal_git_memberi_petunjuk_izin(): void
+    {
+        $service = new UpdateService();
+        $method = new \ReflectionMethod($service, 'commandError');
+        $method->setAccessible(true);
+
+        $message = $method->invoke($service, [
+            'error' => "error: cannot open '.git/FETCH_HEAD': Permission denied",
+            'output' => '',
+            'exit_code' => 1,
+        ]);
+
+        $this->assertStringContainsString('Periksa izin tulis folder .git', $message);
+    }
+
     /**
      * @return array<string, mixed>
      */
