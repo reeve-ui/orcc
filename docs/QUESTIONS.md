@@ -31,7 +31,7 @@ Keputusan: **pertahankan perilaku ini**. Tidak perlu perubahan policy.
 
 ### 2. Apakah leader melihat seluruh gereja atau hanya wilayah/komselnya? — **diputuskan**
 
-Leader melihat **seluruh gereja**, bukan per komsel. Posisi leader berada di atas pengerja dan mencakup jabatan seperti pendeta, ketua majelis, ketua yayasan, dan kepala sekretariat. Tidak perlu tabel komsel atau filter global per wilayah untuk saat ini.
+Leader melihat **seluruh gereja**, bukan per komsel, tetapi hanya dapat melihat data (tanpa tambah, ubah, atau hapus). Posisi leader berada di atas pengerja dan mencakup jabatan seperti pendeta, ketua majelis, ketua yayasan, dan kepala sekretariat. Tidak perlu tabel komsel atau filter global per wilayah untuk saat ini.
 
 ### 3. Sumber kebenaran data: Excel atau aplikasi? — **diputuskan**
 

@@ -23,7 +23,7 @@ class FamilyCardController extends Controller
 
     private function render(Family $family, QrCodeService $qrCode, bool $download): Response
     {
-        $this->authorize('view', $family);
+        $this->authorize('viewCard', $family);
 
         $family->load('members');
         $family->ensureVerificationToken();

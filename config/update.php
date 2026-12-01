@@ -23,7 +23,7 @@ return [
 
     'timeout' => max(60, (int) env('APP_UPDATE_TIMEOUT', 900)),
 
-    'php_binary' => env('APP_UPDATE_PHP_BINARY') ?: (PHP_SAPI === 'cli' ? PHP_BINARY : 'php'),
+    'php_binary' => env('APP_UPDATE_PHP_BINARY') ?: (PHP_SAPI === 'cli' && defined('PHP_BINARY') && PHP_BINARY !== '' ? PHP_BINARY : 'php'),
 
     'git_binary' => env('APP_UPDATE_GIT_BINARY') ?: 'git',
 

@@ -89,6 +89,14 @@ class RoleAccessTest extends TestCase
             ->assertOk();
 
         $this->actingAs($user)
+            ->get(route('families.card', $family))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->get(route('families.card.download', $family))
+            ->assertForbidden();
+
+        $this->actingAs($user)
             ->get(route('members.create'))
             ->assertForbidden();
 
@@ -180,7 +188,7 @@ class RoleAccessTest extends TestCase
             ->assertSee($formattedBirthDate);
     }
 
-    public function test_pengerja_birthday_widget_shows_only_names(): void
+    public function test_pengerja_cannot_see_birthday_widget(): void
     {
         $this->travelTo(now()->startOfDay()->addHours(12));
 
@@ -210,7 +218,8 @@ class RoleAccessTest extends TestCase
         $this->actingAs($pengerja)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Anggota Ulang Tahun')
+            ->assertDontSee('Ulang tahun terdekat')
+            ->assertDontSee('Anggota Ulang Tahun')
             ->assertDontSee('· 30 tahun')
             ->assertDontSee($nextBirthday->translatedFormat('d M'));
 
@@ -331,7 +340,7 @@ class RoleAccessTest extends TestCase
         ]);
     }
 
-    public function test_leader_can_delete_but_cannot_manage_users(): void
+    public function test_leader_can_view_but_cannot_manage_data_or_users(): void
     {
         $family = Family::query()->create([
             'kkj_id' => 'TEST-LEADER',
@@ -353,10 +362,39 @@ class RoleAccessTest extends TestCase
         ]);
 
         $this->actingAs($leader)
-            ->delete(route('members.destroy', $member))
-            ->assertRedirect(route('families.show', $family->id));
+            ->get(route('members.index'))
+            ->assertOk();
 
-        $this->assertDatabaseMissing('members', ['id' => $member->id]);
+        $this->actingAs($leader)
+            ->get(route('families.show', $family))
+            ->assertOk();
+
+        $this->actingAs($leader)
+            ->get(route('members.create'))
+            ->assertForbidden();
+
+        $this->actingAs($leader)
+            ->get(route('families.create'))
+            ->assertForbidden();
+
+        $this->actingAs($leader)
+            ->get(route('members.edit', $member))
+            ->assertForbidden();
+
+        $this->actingAs($leader)
+            ->get(route('families.edit', $family))
+            ->assertForbidden();
+
+        $this->actingAs($leader)
+            ->delete(route('members.destroy', $member))
+            ->assertForbidden();
+
+        $this->actingAs($leader)
+            ->delete(route('families.destroy', $family))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('members', ['id' => $member->id]);
+        $this->assertDatabaseHas('families', ['id' => $family->id]);
 
         $this->actingAs($leader)
             ->get(route('users.index'))

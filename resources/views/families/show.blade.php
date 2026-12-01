@@ -20,16 +20,18 @@
                 Kembali ke dashboard
             </a>
         @endif
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('families.card', $family) }}" target="_blank" class="btn-secondary">
-                <x-icon name="eye" class="h-4 w-4" />
-                Pratinjau Kartu
-            </a>
-            <a href="{{ route('families.card.download', $family) }}" class="btn-primary">
-                <x-icon name="download" class="h-4 w-4" />
-                Unduh PDF
-            </a>
-        </div>
+        @if (auth()->user()->canDownloadFamilyCard())
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('families.card', $family) }}" target="_blank" class="btn-secondary">
+                    <x-icon name="eye" class="h-4 w-4" />
+                    Pratinjau Kartu
+                </a>
+                <a href="{{ route('families.card.download', $family) }}" class="btn-primary">
+                    <x-icon name="download" class="h-4 w-4" />
+                    Unduh PDF
+                </a>
+            </div>
+        @endif
     </div>
 
     <div class="card overflow-hidden">
@@ -128,7 +130,7 @@
         </div>
     </div>
 
-    @if ($missingBirthDate > 0)
+    @if ($missingBirthDate > 0 && auth()->user()->role->canManageData())
         <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" />
             <p><span class="font-bold">{{ $missingBirthDate }} anggota</span> belum memiliki tanggal lahir. Lengkapi agar kategori usia dan kartu KKJ akurat.</p>

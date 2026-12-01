@@ -61,7 +61,7 @@
                         @endforeach
                     </select>
                     @error('role') <p class="error-text">{{ $message }}</p> @enderror
-                    <p class="hint">Admin: akses penuh · Leader: kelola & hapus · Pengerja: lihat data · Jemaat: keluarga sendiri.</p>
+                    <p class="hint">Admin: akses penuh · Leader: lihat data · Pengerja: lihat data terbatas · Jemaat: keluarga sendiri.</p>
                 </div>
 
                 <div>

@@ -71,6 +71,16 @@ class User extends Authenticatable
         return $this->role->canViewBirthDate();
     }
 
+    public function canViewBirthdays(): bool
+    {
+        return $this->role->canViewBirthdays();
+    }
+
+    public function canDownloadFamilyCard(): bool
+    {
+        return $this->role->canDownloadFamilyCard();
+    }
+
     /**
      * Admin pertama (ID admin terkecil) adalah super user.
      */

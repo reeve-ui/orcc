@@ -168,32 +168,34 @@
             </div>
         </div>
 
-        <div class="card card-pad">
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="section-title">Ulang tahun terdekat</h2>
-                <span class="badge bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">30 hari</span>
-            </div>
-            <div class="mt-4 space-y-2.5">
-                @forelse ($birthdays as $item)
-                    <a href="{{ route('members.show', $item['member']) }}" class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                        <x-avatar :name="$item['member']->full_name" size="h-9 w-9" text="text-[10px]" />
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200">{{ $item['member']->full_name }}</p>
+        @if (auth()->user()->canViewBirthdays())
+            <div class="card card-pad">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="section-title">Ulang tahun terdekat</h2>
+                    <span class="badge bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">30 hari</span>
+                </div>
+                <div class="mt-4 space-y-2.5">
+                    @forelse ($birthdays as $item)
+                        <a href="{{ route('members.show', $item['member']) }}" class="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <x-avatar :name="$item['member']->full_name" size="h-9 w-9" text="text-[10px]" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-xs font-bold text-slate-800 dark:text-slate-200">{{ $item['member']->full_name }}</p>
+                                @if (auth()->user()->canViewBirthDate())
+                                    <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ $item['member']->family?->kkj_id }} · {{ $item['turning'] }} tahun</p>
+                                @endif
+                            </div>
                             @if (auth()->user()->canViewBirthDate())
-                                <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ $item['member']->family?->kkj_id }} · {{ $item['turning'] }} tahun</p>
+                                <span class="shrink-0 text-right text-[10px] font-semibold {{ $item['next']->isToday() ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400' }}">
+                                    {{ $item['next']->isToday() ? 'Hari ini' : $item['next']->translatedFormat('d M') }}
+                                </span>
                             @endif
-                        </div>
-                        @if (auth()->user()->canViewBirthDate())
-                            <span class="shrink-0 text-right text-[10px] font-semibold {{ $item['next']->isToday() ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400' }}">
-                                {{ $item['next']->isToday() ? 'Hari ini' : $item['next']->translatedFormat('d M') }}
-                            </span>
-                        @endif
-                    </a>
-                @empty
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Tidak ada ulang tahun dalam 30 hari ke depan.</p>
-                @endforelse
+                        </a>
+                    @empty
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tidak ada ulang tahun dalam 30 hari ke depan.</p>
+                    @endforelse
+                </div>
             </div>
-        </div>
+        @endif
     </div>
 
     <div class="card overflow-hidden">

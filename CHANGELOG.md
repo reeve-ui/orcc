@@ -6,6 +6,22 @@ Format versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 `MAJOR.MINOR.PATCH`. Riwayat perubahan mengikuti struktur
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Unreleased]
+
+### Diperbaiki
+
+- Pembaruan aplikasi tidak lagi gagal dengan pesan
+  `First element must contain a non-empty program name` ketika `PHP_BINARY`
+  kosong. Binary PHP CLI kini diresolusi dari konfigurasi dengan fallback ke
+  `php` dari PATH.
+
+### Diubah
+
+- Role `leader` kini hanya dapat melihat data. Tambah, ubah, dan hapus data
+  hanya tersedia untuk admin.
+- Role `pengerja` tidak lagi melihat widget ulang tahun dashboard dan tidak
+  dapat membuka atau mengunduh kartu KKJ.
+
 ## [1.2.0] - 2026-11-18
 
 ### Ditambahkan

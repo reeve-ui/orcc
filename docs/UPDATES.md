@@ -80,10 +80,12 @@ Keterangan:
 | `APP_UPDATE_BRANCH` | Branch yang diperiksa dan ditarik. |
 | `APP_UPDATE_BUILD_ASSETS` | Jalankan `npm ci` dan `npm run build`. Set `false` bila aset dibangun di tempat lain. |
 | `APP_UPDATE_TIMEOUT` | Batas waktu (detik) untuk langkah Composer dan proses update. |
-| `APP_UPDATE_PHP_BINARY` | Path PHP CLI. Di web SAPI, nilai default `php`. |
+| `APP_UPDATE_PHP_BINARY` | Path PHP CLI. Bila kosong, aplikasi memakai `PHP_BINARY` (CLI) atau `php` dari PATH. |
 | `APP_UPDATE_GIT_BINARY` | Path binary Git. |
 | `APP_UPDATE_COMPOSER_BINARY` | Path binary Composer. |
 | `APP_UPDATE_NPM_BINARY` | Path binary npm. |
+
+Jika muncul pesan `Migrasi database gagal: First element must contain a non-empty program name`, aplikasi tidak menemukan binary PHP CLI. Isi `APP_UPDATE_PHP_BINARY` dengan path absolut PHP CLI (misalnya `/usr/bin/php`), lalu jalankan `php artisan optimize:clear`. Versi terbaru juga memakai `php` dari PATH bila nilai tersebut kosong.
 
 Setelah mengubah konfigurasi, jalankan:
 

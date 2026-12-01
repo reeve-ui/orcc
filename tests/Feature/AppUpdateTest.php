@@ -160,6 +160,17 @@ class AppUpdateTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_php_binary_tidak_pernah_kosong(): void
+    {
+        config(['update.php_binary' => '']);
+
+        $service = new UpdateService();
+        $method = new \ReflectionMethod($service, 'phpBinary');
+        $method->setAccessible(true);
+
+        $this->assertNotSame('', $method->invoke($service));
+    }
+
     /**
      * @return array<string, mixed>
      */

@@ -32,7 +32,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'stats' => $stats,
             'recentFamilies' => $recentFamilies,
-            'birthdays' => $statistics->upcomingBirthdays(),
+            'birthdays' => $user->canViewBirthdays() ? $statistics->upcomingBirthdays() : collect(),
         ]);
     }
 }

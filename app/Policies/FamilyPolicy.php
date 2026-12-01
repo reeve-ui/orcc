@@ -21,6 +21,11 @@ class FamilyPolicy
         return $user->member !== null && $user->member->family_id === $family->id;
     }
 
+    public function viewCard(User $user, Family $family): bool
+    {
+        return $user->canDownloadFamilyCard() && $this->view($user, $family);
+    }
+
     public function create(User $user): bool
     {
         return $user->role->canManageData();

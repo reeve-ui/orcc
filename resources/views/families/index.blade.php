@@ -83,9 +83,11 @@
                             </td>
                             <td class="td">
                                 <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('families.card.download', $family) }}" class="icon-btn" title="Unduh kartu PDF" aria-label="Unduh kartu PDF {{ $family->kkj_id }}">
-                                        <x-icon name="download" class="h-4 w-4" />
-                                    </a>
+                                    @if (auth()->user()->canDownloadFamilyCard())
+                                        <a href="{{ route('families.card.download', $family) }}" class="icon-btn" title="Unduh kartu PDF" aria-label="Unduh kartu PDF {{ $family->kkj_id }}">
+                                            <x-icon name="download" class="h-4 w-4" />
+                                        </a>
+                                    @endif
                                     <a href="{{ route('families.show', $family) }}" class="icon-btn" title="Lihat detail" aria-label="Lihat detail {{ $family->kkj_id }}">
                                         <x-icon name="eye" class="h-4 w-4" />
                                     </a>

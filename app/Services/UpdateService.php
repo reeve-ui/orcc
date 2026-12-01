@@ -181,7 +181,7 @@ class UpdateService
             return ['started' => false, 'message' => $this->unavailableMessage($check)];
         }
 
-        $php = (string) config('update.php_binary');
+        $php = $this->phpBinary();
         $phpProbe = $this->runCommand([$php, '-v'], 15);
 
         if (! $phpProbe['successful']) {
@@ -307,7 +307,7 @@ class UpdateService
             }
 
             $this->step('migrate', 'Menjalankan migrasi database...');
-            $migrate = $this->runCommand([PHP_BINARY, base_path('artisan'), 'migrate', '--force'], 300);
+            $migrate = $this->runCommand([$this->phpBinary(), base_path('artisan'), 'migrate', '--force'], 300);
 
             if (! $migrate['successful']) {
                 return $this->fail('Migrasi database gagal: '.$this->commandError($migrate), $migrate);
@@ -332,7 +332,7 @@ class UpdateService
             }
 
             $this->step('cache', 'Membersihkan cache aplikasi...');
-            $cache = $this->runCommand([PHP_BINARY, base_path('artisan'), 'optimize:clear'], 180);
+            $cache = $this->runCommand([$this->phpBinary(), base_path('artisan'), 'optimize:clear'], 180);
 
             if (! $cache['successful']) {
                 $warnings[] = 'optimize:clear gagal: '.$this->commandError($cache);
@@ -667,7 +667,7 @@ class UpdateService
         $binary = (string) config('update.composer_binary');
 
         if (is_file(base_path('composer.phar')) && ($binary === '' || $binary === 'composer')) {
-            return [PHP_BINARY, base_path('composer.phar')];
+            return [$this->phpBinary(), base_path('composer.phar')];
         }
 
         return [$binary !== '' ? $binary : 'composer'];
@@ -679,6 +679,15 @@ class UpdateService
      */
     private function runCommand(array $command, int $timeout = 120): array
     {
+        if ($command === [] || trim((string) ($command[0] ?? '')) === '') {
+            return [
+                'successful' => false,
+                'output' => '',
+                'error' => 'Perintah tidak dapat dijalankan karena binary kosong. Set APP_UPDATE_PHP_BINARY ke path PHP CLI yang benar.',
+                'exit_code' => null,
+            ];
+        }
+
         try {
             $result = Process::path(base_path())
                 ->env(['GIT_TERMINAL_PROMPT' => '0'])
@@ -775,5 +784,28 @@ class UpdateService
     private function gitBinary(): string
     {
         return (string) (config('update.git_binary') ?: 'git');
+    }
+
+    /**
+     * Path PHP CLI yang dipakai untuk menjalankan artisan dan composer.phar.
+     *
+     * PHP_BINARY bisa kosong pada sebagian SAPI/instalasi. Jangan pernah
+     * mengirim string kosong sebagai elemen pertama command Process karena
+     * Symfony akan melempar "First element must contain a non-empty program
+     * name". Gunakan konfigurasi, lalu PHP_BINARY, lalu fallback ke `php`.
+     */
+    private function phpBinary(): string
+    {
+        $binary = trim((string) config('update.php_binary'));
+
+        if ($binary !== '') {
+            return $binary;
+        }
+
+        if (PHP_SAPI === 'cli' && defined('PHP_BINARY') && PHP_BINARY !== '') {
+            return PHP_BINARY;
+        }
+
+        return 'php';
     }
 }
