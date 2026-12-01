@@ -172,7 +172,7 @@ File yang tidak dilacak Git tidak menghalangi pembaruan. Jangan menghapus file p
 
 ### "Gagal mengambil pembaruan: Permission denied"
 
-`git pull` menulis file di dalam `.git` (misalnya `FETCH_HEAD`). Bila repositori di-clone oleh pengguna SSH sementara PHP berjalan sebagai `www-data` atau `nginx`, pull bisa gagal walaupun `git status` dan `git ls-remote` berhasil. Berikan akses tulis kepada pengguna web server:
+`git pull` menulis file di dalam `.git` (misalnya `FETCH_HEAD`). Bila repositori di-clone oleh pengguna SSH sementara PHP berjalan sebagai pengguna web server, pull bisa gagal walaupun `git status` dan `git ls-remote` berhasil. Berikan akses tulis kepada pengguna web server:
 
 ```bash
 cd /path/ke/aplikasi
@@ -188,9 +188,19 @@ sudo chown -R www:www .git
 sudo chmod -R ug+rwX .git
 ```
 
-Ganti `www-data` dengan pengguna PHP-FPM/Nginx yang sebenarnya (`www` di aaPanel, `nginx`, atau `apache`). Cek dengan `ps -eo user,group,comm | grep php-fpm` atau `grep -E '^(user|group)' /www/server/php/*/etc/php-fpm.d/www.conf`. Cukup berikan akses tulis pada `.git`, `storage`, dan `bootstrap/cache`; jangan mengubah kepemilikan seluruh folder aplikasi bila file lain perlu tetap dimiliki pengguna SSH.
+Ganti `www-data` dengan pengguna PHP-FPM/Nginx yang sebenarnya (`www` di aaPanel, `nginx`, atau `apache`). Cek dengan `ps -eo user,group,comm | grep php-fpm` atau `grep -E '^(user|group)' /www/server/php/*/etc/php-fpm.d/www.conf`.
 
-Aplikasi kini memeriksa izin `.git` lebih awal dan menampilkan petunjuk ini sebelum `git pull` dijalankan.
+### "unable to unlink old '<file>': Permission denied"
+
+Fetch berhasil, tetapi checkout gagal saat git mengganti file. Mengganti file memerlukan izin tulis pada **direktori induk** file tersebut, bukan hanya pada file itu. Berikan akses tulis pada seluruh folder aplikasi:
+
+```bash
+cd /www/wwwroot/nama-domain
+sudo chown -R www:www .
+sudo chmod -R ug+rwX .
+```
+
+Ganti `www:www` sesuai pengguna web server anda. Setelah itu jalankan cek pembaruan lagi. Aplikasi kini memeriksa izin `.git` dan direktori yang berisi file terlacak lebih awal, lalu menampilkan petunjuk sebelum `git pull` dijalankan.
 
 ### "Fungsi exec dinonaktifkan"
 

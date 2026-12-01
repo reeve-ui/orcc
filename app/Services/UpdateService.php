@@ -424,6 +424,13 @@ class UpdateService
             return $result;
         }
 
+        if (! $this->workingTreeWritable()) {
+            $result['state'] = 'error';
+            $result['error'] = 'Folder aplikasi tidak dapat ditulis oleh pengguna yang menjalankan aplikasi, sehingga git tidak dapat mengganti file saat checkout. Berikan akses tulis, misalnya: chown -R www:www /www/wwwroot/nama-domain (aaPanel) lalu chmod -R ug+rwX /www/wwwroot/nama-domain.';
+
+            return $result;
+        }
+
         $head = $this->runCommand($this->gitCommand(['rev-parse', 'HEAD']), 15);
 
         if (! $head['successful']) {
@@ -733,8 +740,8 @@ class UpdateService
             $message = 'Kode keluar '.($result['exit_code'] ?? 'tidak diketahui');
         }
 
-        if (Str::contains($message, ['Permission denied', 'cannot open', 'Read-only file system'])) {
-            $message .= ' Periksa izin tulis folder .git untuk pengguna yang menjalankan aplikasi.';
+        if (Str::contains($message, ['Permission denied', 'cannot open', 'Read-only file system', 'unable to unlink'])) {
+            $message .= ' Periksa izin tulis folder .git dan folder aplikasi untuk pengguna yang menjalankan aplikasi.';
         }
 
         return Str::limit($message, 1200);
@@ -800,6 +807,39 @@ class UpdateService
         $fetchHead = $gitDirectory.'/FETCH_HEAD';
 
         return ! (is_file($fetchHead) && ! is_writable($fetchHead));
+    }
+
+    /**
+     * `git pull` juga mengganti file di working tree. Mengganti file memerlukan
+     * izin tulis pada direktori induknya, bukan pada file itu sendiri.
+     */
+    private function workingTreeWritable(): bool
+    {
+        $tracked = $this->runCommand($this->gitCommand(['ls-files']), 30);
+
+        if (! $tracked['successful']) {
+            return true;
+        }
+
+        $directories = [];
+
+        foreach (preg_split('/\R+/', trim($tracked['output'])) ?: [] as $file) {
+            $path = trim($file);
+
+            if ($path === '') {
+                continue;
+            }
+
+            $directories[dirname(base_path($path))] = true;
+        }
+
+        foreach (array_keys($directories) as $directory) {
+            if (! is_dir($directory) || ! is_writable($directory)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function branch(): string

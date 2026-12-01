@@ -180,6 +180,15 @@ class AppUpdateTest extends TestCase
         $this->assertTrue($method->invoke($service));
     }
 
+    public function test_folder_aplikasi_dapat_ditulis_oleh_proses_berjalan(): void
+    {
+        $service = new UpdateService();
+        $method = new \ReflectionMethod($service, 'workingTreeWritable');
+        $method->setAccessible(true);
+
+        $this->assertTrue($method->invoke($service));
+    }
+
     public function test_pesan_gagal_git_memberi_petunjuk_izin(): void
     {
         $service = new UpdateService();
@@ -193,6 +202,7 @@ class AppUpdateTest extends TestCase
         ]);
 
         $this->assertStringContainsString('Periksa izin tulis folder .git', $message);
+        $this->assertStringContainsString('folder aplikasi', $message);
     }
 
     /**
